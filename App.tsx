@@ -1,11 +1,38 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { CameraView, useCameraPermissions, BarcodeScanningResult } from 'expo-camera';
+import { useState } from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
 
 export default function App() {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [barcode, setBarcode] = useState<string>("");
+
+  if (!permission) {
+    return <View />;
+  }
+  if (!permission.granted) {
+    return (
+      <View style={styles.container}>
+        <Text>Camera permission is needed</Text>
+        <Button title="Allow camera" onPress={requestPermission} />
+      </View>
+    );
+  }
+
+  const scanBarcode = (result: BarcodeScanningResult) => {
+    setBarcode(result.data);
+  };
+
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
+      <CameraView
+        style={styles.camera}
+        facing="back"
+        barcodeScannerSettings={{
+          barcodeTypes: ["ean13", "ean8"],
+        }}
+        onBarcodeScanned={scanBarcode}
+      />
+      <Text style={styles.text}>Barcode: {barcode}</Text>
     </View>
   );
 }
@@ -13,8 +40,15 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
     justifyContent: 'center',
+  },
+  camera: {
+    flex: 1,
+  },
+  text: {
+    fontSize: 24,
+    textAlign: 'center',
+    padding: 30,
+    paddingBottom: 80,
   },
 });
